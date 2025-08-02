@@ -63,5 +63,9 @@ class WebSearchTool:
 
         return "\n\n".join(formatted)
         
-        
+if __name__ == "__main__":
+    # Simple test when file is run directly
+    tool = WebSearchTool()
+    result = tool.search("capital of France")
+    print("Test Result:", result[:200], "...")
         
