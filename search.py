@@ -11,7 +11,7 @@ class WebSearchTool:
         self.max_results = max_results
 
     def search(self, query:str) -> str:
-
+        """Main search method"""
         try:
             cleaned_query = self.clean_query(query)
     
@@ -20,16 +20,16 @@ class WebSearchTool:
                 max_results = self.max_results,
             ))
            
-            if not results:
-                return f"No search results found for query"
+            
 
-            formatted_results = self.formatted_results(results)
+            formatted_results = self.format_results(results, cleaned_query)
             return formatted_results
             
         except Exception as e:
             return f"Search error: {str(e)}"
             
     def clean_query(self, query: str) -> str:
+        """Clean and optimise the search query"""
         query = re.sub(r'\s+', ' ', query.strip())
 
         query = query.replace('"','').replace("'", "")
@@ -39,7 +39,12 @@ class WebSearchTool:
 
         return query
 
-    def format_results(self, results: List[Dict]) -> str:
+    def format_results(self, results: List[Dict], query: str = "") -> str:
+        """Format search results optimised for LLM processing"""
+
+        if not results:
+                return f"No search results found for query: {query} "
+        
         formatted = []
 
         for i,result in enumerate(results,1):
@@ -47,11 +52,16 @@ class WebSearchTool:
             snippet = result.get('body', 'No description')
             url = result.get('href', 'No URL')
 
+            if len(snippet.strip()) < 10:
+                continue 
+
             if len(snippet) > 200:
                 snippet = snippet[:200] + "..."
-                formatted.append(f"{i}. **{title}**\n{snippet}\nSource: {url}\n")
+            
+            formatted.append(f"{title}: {snippet}")
+        
 
-        return "\n".join(formatted)
+        return "\n\n".join(formatted)
         
         
         
