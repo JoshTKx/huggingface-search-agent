@@ -1,8 +1,12 @@
 from langchain_google_genai import ChatGoogleGenerativeAI
 import os
 import re
+import json
+from search import WebSearchTool
+from state import AgentState
 
 
+web_tool = WebSearchTool()
 
 llm = ChatGoogleGenerativeAI(
     model = "gemini-2.5-flash",
@@ -33,35 +37,42 @@ def parse_json_response(response: str) -> dict:
 def analyse_question(state: AgentState) -> AgentState:
     """Analyse the question and determine the question type"""
 
-    question = state["question"]
-
-    prompt = f"""
-    You are analysing a question to determine what type of information is required, responding with JSON only
-
-    Question: {question}
-
-    Classify this question:
-    - Type: factual/current_events/calculation/comparison
-    - Needs Search: true/false (say false only for very basic facts like "capital of france")
-
-    Response JSON Format:
-    {{
-        "question_type": "factual|current_events|calculation|comparison"
-        "needs_search": True|False
-    }}
-    """
-
-    response = llm.invoke(prompt.format(question = question))
-
-    parsed_data = parse_json_response(response)
-
-    state["question_type"] = parsed_data.get("question_type", "unknown")
-    state["needs_search"] = parsed_data.get("needs_search", False)
-    state["current_step"] = "question_analysed"
-
-    return state
-
-def search_needed(state: AgentState) -> str:    
+    try:
+        question = state["question"]
+    
+        prompt = f"""
+        You are analysing a question to determine what type of information is required, responding with JSON only
+    
+        Question: {question}
+    
+        Classify this question:
+        - Type: factual/current_events/calculation/comparison
+        - Needs Search: true/false (say false only for very basic facts like "capital of france")
+    
+        Response JSON Format:
+        {{
+            "question_type": "factual|current_events|calculation|comparison"
+            "needs_search": True|False
+        }}
+        """
+    
+        response = llm.invoke(prompt.format(question = question))
+    
+        parsed_data = parse_json_response(response.content)
+    
+        state["question_type"] = parsed_data.get("question_type", "unknown")
+        state["needs_search"] = parsed_data.get("needs_search", False)
+        state["current_step"] = "question_analysed"
+    
+        return state
+        
+    except Exception as e:
+        state["error"] = f"Question analysis failed: {str(e)}"
+        state["current_step"] = "error"
+        return state 
+        
+def search_needed(state: AgentState) -> str: 
+    """Determine if search functionality is required for the given question"""
     needs_search = state.get("needs_search", False)
 
     if needs_search:
@@ -70,16 +81,110 @@ def search_needed(state: AgentState) -> str:
         return "direct_answer"
 
 def generate_search_query(state: AgentState) -> AgentState:
-    question = state.get("question")
-    question_type = state.get("question_type")
-
-    prompt = f"""
+    """Create a search query for the question"""
+    try: 
+        question = state.get("question")
+        question_type = state.get("question_type")
     
-    """
+        prompt = f"""Create an optimal web search query for this question, responding in JSON only
+    
+        Question: {question}
+        Question_type = {question_type}
+    
+        Rules:
+        - Keep query short and specific (<10 words)
+        - Use searchable keywords, not question words
+        - For current events, include year if relevant
+    
+        Response JSON Format:
+        {{
+            "search_query": "your search terms here"
+        }}
+        """
+    
+        response = llm.invoke(prompt.format(question = question, question_type=question_type))
+    
+        parsed_data = parse_json_response(response.content)
+    
+        cleaned_query = web_tool.clean_query(parsed_data.get("search_query", ""))
+        state["search_query"] = cleaned_query
+        state["current_step"] = "query_generated"
+        return state
+        
+    except Exception as e:
+        state["error"] = f"Query generation failed: {str(e)}"
+        state["current_step"] = "error"
+        return state 
+        
 
 def web_search(state: AgentState) -> AgentState:
-
+    """Perform a web search using the search query previously generated"""
+    try:
+        search_query = state.get("search_query", "")
+        search_results = web_tool.search(search_query)
+        search_success = "Search error" not in search_results and len(search_results.strip()) > 10
+    
+        state["search_results"] = search_results
+        state["search_success"] = search_success
+        state["current_step"] = "search_completed"
+    
+        return state
+        
+    except Exception as e:
+        state["error"] = f"Web search failed: {str(e)}"
+        state["current_step"] = "error"
+        return state 
+    
 def generate_answer(state: AgentState) -> AgentState:
-
+    """Generate a final answer using all the information gathered"""
+    try:
+        question = state.get("question")
+        search_results = state.get("search_results", "")
+        search_success = state.get("search_success", False)
+    
+        if search_results and search_success:
+            prompt = f"""
+            You are a general AI assistant. 
+            I will ask you a question, you are to answer using the search_results provided.
+    
+            Question: {question}
+            Search_results: {search_results}
+            
+            Report your thoughts, and finish your answer with the following template:[YOUR FINAL ANSWER].
+            
+            Rules:
+            - YOUR FINAL ANSWER should be a number OR as few words as possible OR a comma separated list of numbers and/or strings. 
+            - If you are asked for a number, don't use comma to write your number neither use units such as $ or percent sign unless specified otherwise. 
+            - If you are asked for a string, don't use articles, neither abbreviations (e.g. for cities),and write the digits in plain text unless specified otherwise. 
+            - If you are asked for a comma separated list, apply the above rules depending of whether the element to be put in the list is a number or a string.        
+            """
+        else:
+            prompt = f"""
+            You are a general AI assistant. 
+            I will ask you a question, you are to answer it based on your knowledge.
+    
+            Question: {question}
+            
+            Report your thoughts, and finish your answer with the following template:[YOUR FINAL ANSWER].
+            
+            Rules:
+            - YOUR FINAL ANSWER should be a number OR as few words as possible OR a comma separated list of numbers and/or strings. 
+            - If you are asked for a number, don't use comma to write your number neither use units such as $ or percent sign unless specified otherwise. 
+            - If you are asked for a string, don't use articles, neither abbreviations (e.g. for cities),and write the digits in plain text unless specified otherwise. 
+            - If you are asked for a comma separated list, apply the above rules depending of whether the element to be put in the list is a number or a string.        
+            """
+    
+        response = llm.invoke(prompt.format(question=question, search_results= search_results))
+    
+        state["final_answer"] = response.content.strip()
+        state["completed"] = True
+        state["current_step"] = "completed"
+    
+        return state
+        
+    except Exception as e:
+        state["error"] = f"Answer generation failed: {str(e)}"
+        state["current_step"] = "error"
+        return state 
 
     
