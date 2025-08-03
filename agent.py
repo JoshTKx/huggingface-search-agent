@@ -43,7 +43,7 @@ def run_agent(question:str) -> str:
         agent = create_agent()
 
         initial_state = {
-            "question" = question
+            "question": question
         }
 
         result = agent.invoke(initial_state)
