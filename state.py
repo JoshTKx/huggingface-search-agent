@@ -5,9 +5,11 @@ class AgentState(TypedDict):
 
     #Analysis
     question_type: str = ""
-    search_query: str = ""
+    needs_search: bool = False
 
-    #Results
+
+    #Search
+    search_query: str = ""
     search_result: str = ""
     search_success: bool = False
 
