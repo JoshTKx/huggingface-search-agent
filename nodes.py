@@ -16,9 +16,6 @@ llm = ChatGoogleGenerativeAI(
 
 def parse_json_response(response: str) -> dict:
     """Extract and parse JSON from LLM response"""
-
-    
-
     try:
         json_match = re.search(r'\{.*\}', response, re.DOTALL)
         if json_match:
@@ -57,6 +54,8 @@ def analyse_question(state: AgentState) -> AgentState:
             "needs_search": True|False
         }}
         """
+
+        print("prompt formed")
     
         response = llm.invoke(prompt.format(question = question))
 
