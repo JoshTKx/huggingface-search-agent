@@ -79,6 +79,15 @@ def analyse_question(state: AgentState) -> AgentState:
     except Exception as e:
         state["error"] = f"Question analysis failed: {str(e)}"
         state["current_step"] = "error"
+
+        print(f"=== DEBUGGING QUESTION ===")
+        print(f"Question: {state["question"]}")
+        print()
+
+        print("=== STEP 1: ANALYSIS ===")
+        print(f"Error: {state['error']}")
+        print()
+        
         return state 
         
 def search_needed(state: AgentState) -> str: 
@@ -129,6 +138,11 @@ def generate_search_query(state: AgentState) -> AgentState:
     except Exception as e:
         state["error"] = f"Query generation failed: {str(e)}"
         state["current_step"] = "error"
+
+        print("=== STEP 2: SEARCH QUERY ===")
+        print(f"Error: {state['error']}")
+        print()
+        
         return state 
         
 
@@ -154,6 +168,11 @@ def web_search(state: AgentState) -> AgentState:
     except Exception as e:
         state["error"] = f"Web search failed: {str(e)}"
         state["current_step"] = "error"
+
+        print("=== STEP 3: WEB SEARCH ===")
+        print(f"Error: {state['error']}")
+        print()
+        
         return state 
     
 def generate_answer(state: AgentState) -> AgentState:
@@ -211,6 +230,11 @@ def generate_answer(state: AgentState) -> AgentState:
     except Exception as e:
         state["error"] = f"Answer generation failed: {str(e)}"
         state["current_step"] = "error"
+
+        print("=== STEP 4: GENERATE ANSWER ===")
+        print(f"Error: {state['error']}")
+        print()
+        
         return state 
 
     
