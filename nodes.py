@@ -59,7 +59,7 @@ def analyse_question(state: AgentState) -> AgentState:
 
     response = llm.invoke(prompt.format(question = question))
 
-    print(f"Raw LLM response: {response.content}")
+    print(f"Raw LLM response: {repr(response.content)}")
     
     parsed_data = parse_json_response(response.content)
 
