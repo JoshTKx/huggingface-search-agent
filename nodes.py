@@ -38,73 +38,70 @@ def parse_json_response(response: str) -> dict:
 def analyse_question(state: AgentState) -> AgentState:
     """Analyse the question and determine the question type"""
 
-    question = state["question"]
+    try: 
+        question = state["question"]
+        
+        prompt_string ="""
+        You are analysing a question to determine what type of information is required, responding with JSON only
     
-    prompt_string ="""
-    You are analysing a question to determine what type of information is required, responding with JSON only
-
-    Question: {question}
-
-    Classify this question:
-    - Type: factual/current_events/calculation/comparison
-    - Needs Search: true/false (say false only for very basic facts like "capital of france")
-
-    Response JSON Format:
-    {{
-        "question_type": "factual|current_events|calculation|comparison",
-        "needs_search": True|False
-    }}
+        Question: {question}
     
-    Return only JSON, no other text"""
+        Classify this question:
+        - Type: factual/current_events/calculation/comparison
+        - Needs Search: true/false (say false only for very basic facts like "capital of france")
+    
+        Response JSON Format:
+        {{
+            "question_type": "factual|current_events|calculation|comparison",
+            "needs_search": True|False
+        }}
+        
+        Return only JSON, no other text"""
+        
+        prompt = ChatPromptTemplate.from_template(prompt_string)
+    
+        llm_chain = prompt | llm
+    
+        try:
+            response = llm_chain.invoke({"question": question})
+            raw_llm_response = response.content
+            print(f"Raw LLM response: {repr(response.content)}")
+        except Exception as e:
+            print(f"LLM invocation failed: {e}")
+            raw_llm_response = ""
+        
+        
+        parsed_data = parse_json_response(raw_llm_response)
+    
+        state["question_type"] = parsed_data.get("question_type", "unknown")
+        state["needs_search"] = parsed_data.get("needs_search", False)
+        state["current_step"] = "question_analysed"
+    
+        print(f"=== DEBUGGING QUESTION ===")
+        print(f"Question: {question}")
+        print()
+    
+        print("=== STEP 1: ANALYSIS ===")
+        print(f"Question type: {state['question_type']}")
+        print(f"Needs search: {state['needs_search']}")
+        print()
 
-    print("prompt formed")
-
-    #prompt_string = prompt_string.format(question = question)
-
-    prompt = ChatPromptTemplate.from_template(prompt_string)
-
-    llm_chain = prompt | llm
-
-    try:
-        response = llm_chain.invoke({"question": question})
-        raw_llm_response = response.content
-        print(f"Raw LLM response: {repr(response.content)}")
+        return state
+        
     except Exception as e:
-        print(f"LLM invocation failed: {e}")
-        raw_llm_response = ""
-    
-    
-    parsed_data = parse_json_response(raw_llm_response)
+        state["error"] = f"Question analysis failed: {str(e)}"
+        state["current_step"] = "error"
 
-    state["question_type"] = parsed_data.get("question_type", "unknown")
-    state["needs_search"] = parsed_data.get("needs_search", False)
-    state["current_step"] = "question_analysed"
+        print(f"=== DEBUGGING QUESTION ===")
+        print(f"Question: {state['question']}")
+        print()
 
-    print(f"=== DEBUGGING QUESTION ===")
-    print(f"Question: {question}")
-    print()
-
-    print("=== STEP 1: ANALYSIS ===")
-    print(f"Question type: {state['question_type']}")
-    print(f"Needs search: {state['needs_search']}")
-    print()
-
-    return state
+        print("=== STEP 1: ANALYSIS ===")
         
-    # except Exception as e:
-    #     state["error"] = f"Question analysis failed: {str(e)}"
-    #     state["current_step"] = "error"
-
-    #     print(f"=== DEBUGGING QUESTION ===")
-    #     print(f"Question: {state['question']}")
-    #     print()
-
-    #     print("=== STEP 1: ANALYSIS ===")
+        print(f"Error: {state['error']}")
+        print()
         
-    #     print(f"Error: {state['error']}")
-    #     print()
-        
-    #     return state 
+        return state 
         
 def search_needed(state: AgentState) -> str: 
     """Determine if search functionality is required for the given question"""
@@ -121,7 +118,7 @@ def generate_search_query(state: AgentState) -> AgentState:
         question = state.get("question")
         question_type = state.get("question_type")
     
-        prompt = f"""Create an optimal web search query for this question, responding in JSON only
+        prompt_string ="""Create an optimal web search query for this question, responding in JSON only
     
         Question: {question}
         Question_type = {question_type}
@@ -136,10 +133,21 @@ def generate_search_query(state: AgentState) -> AgentState:
             "search_query": "your search terms here"
         }}
         """
+
+        prompt = ChatPromptTemplate.from_template(prompt_string)
+
+        llm_chain = prompt | llm
+
+        try:
+            response = llm_chain.invoke({"question": question, "question_type": question_type})
+            raw_llm_response = response.content
+            print(f"Raw LLM response: {repr(response.content)}")
+        except Exception as e:
+            print(f"LLM invocation failed: {e}")
+            raw_llm_response = ""
     
-        response = llm.invoke(prompt.format(question = question, question_type=question_type))
     
-        parsed_data = parse_json_response(response.content)
+        parsed_data = parse_json_response(raw_llm_response)
     
         cleaned_query = web_tool.clean_query(parsed_data.get("search_query", ""))
         state["search_query"] = cleaned_query
@@ -199,7 +207,7 @@ def generate_answer(state: AgentState) -> AgentState:
         search_success = state.get("search_success", False)
     
         if search_results and search_success:
-            prompt = f"""
+            prompt_string = """
             You are a general AI assistant. 
             I will ask you a question, you are to answer using the search_results provided.
     
@@ -215,7 +223,7 @@ def generate_answer(state: AgentState) -> AgentState:
             - If you are asked for a comma separated list, apply the above rules depending of whether the element to be put in the list is a number or a string.        
             """
         else:
-            prompt = f"""
+            prompt_string = """
             You are a general AI assistant. 
             I will ask you a question, you are to answer it based on your knowledge.
     
@@ -229,10 +237,18 @@ def generate_answer(state: AgentState) -> AgentState:
             - If you are asked for a string, don't use articles, neither abbreviations (e.g. for cities),and write the digits in plain text unless specified otherwise. 
             - If you are asked for a comma separated list, apply the above rules depending of whether the element to be put in the list is a number or a string.        
             """
+
+        prompt = ChatPromptTemplate.from_template(prompt_string)
+
+        try:
+            response = llm_chain.invoke({"question": question, "search_results": search_results})
+            raw_llm_response = response.content
+            print(f"Raw LLM response: {repr(response.content)}")
+        except Exception as e:
+            print(f"LLM invocation failed: {e}")
+            raw_llm_response = ""
     
-        response = llm.invoke(prompt.format(question=question, search_results= search_results))
-    
-        state["final_answer"] = response.content.strip()
+        state["final_answer"] = raw_llm_response.strip()
         state["completed"] = True
         state["current_step"] = "completed"
 
