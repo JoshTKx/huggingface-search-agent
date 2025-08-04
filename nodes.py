@@ -36,26 +36,28 @@ def parse_json_response(response: str) -> dict:
 def analyse_question(state: AgentState) -> AgentState:
     """Analyse the question and determine the question type"""
 
-    try:
-        question = state["question"]
+    question = state["question"]
     
-        prompt = f"""
-        You are analysing a question to determine what type of information is required, responding with JSON only
-    
-        Question: {question}
-    
-        Classify this question:
-        - Type: factual/current_events/calculation/comparison
-        - Needs Search: true/false (say false only for very basic facts like "capital of france")
-    
-        Response JSON Format:
-        {{
-            "question_type": "factual|current_events|calculation|comparison",
-            "needs_search": True|False
-        }}
-        """
+    prompt = f"""
+    You are analysing a question to determine what type of information is required, responding with JSON only
 
-        print("prompt formed")
+    Question: {question}
+
+    Classify this question:
+    - Type: factual/current_events/calculation/comparison
+    - Needs Search: true/false (say false only for very basic facts like "capital of france")
+
+    Response JSON Format:
+    {{
+        "question_type": "factual|current_events|calculation|comparison",
+        "needs_search": True|False
+    }}
+    """
+
+    print("prompt formed")
+
+    try:
+        
     
         response = llm.invoke(prompt.format(question = question))
 
