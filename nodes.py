@@ -81,7 +81,7 @@ def analyse_question(state: AgentState) -> AgentState:
         state["current_step"] = "error"
 
         print(f"=== DEBUGGING QUESTION ===")
-        print(f"Question: {state["question"]}")
+        print(f"Question: {state['question']}")
         print()
 
         print("=== STEP 1: ANALYSIS ===")
