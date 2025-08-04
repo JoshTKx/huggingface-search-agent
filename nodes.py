@@ -52,55 +52,46 @@ def analyse_question(state: AgentState) -> AgentState:
         "question_type": "factual|current_events|calculation|comparison",
         "needs_search": True|False
     }}
-    """
+    
+    Return only JSON, no other text"""
 
     print("prompt formed")
 
     response = llm.invoke(prompt.format(question = question))
 
     print(f"Raw LLM response: {response.content}")
-
-    try:
-        
     
+    parsed_data = parse_json_response(response.content)
 
+    state["question_type"] = parsed_data.get("question_type", "unknown")
+    state["needs_search"] = parsed_data.get("needs_search", False)
+    state["current_step"] = "question_analysed"
 
+    print(f"=== DEBUGGING QUESTION ===")
+    print(f"Question: {question}")
+    print()
 
-        response = llm.invoke(prompt.format(question = question))
+    print("=== STEP 1: ANALYSIS ===")
+    print(f"Question type: {state['question_type']}")
+    print(f"Needs search: {state['needs_search']}")
+    print()
 
-        print(f"Raw LLM response: {response.content}")
-    
-        parsed_data = parse_json_response(response.content)
-    
-        state["question_type"] = parsed_data.get("question_type", "unknown")
-        state["needs_search"] = parsed_data.get("needs_search", False)
-        state["current_step"] = "question_analysed"
-
-        print(f"=== DEBUGGING QUESTION ===")
-        print(f"Question: {question}")
-        print()
-
-        print("=== STEP 1: ANALYSIS ===")
-        print(f"Question type: {state['question_type']}")
-        print(f"Needs search: {state['needs_search']}")
-        print()
-    
-        return state
+    return state
         
-    except Exception as e:
-        state["error"] = f"Question analysis failed: {str(e)}"
-        state["current_step"] = "error"
+    # except Exception as e:
+    #     state["error"] = f"Question analysis failed: {str(e)}"
+    #     state["current_step"] = "error"
 
-        print(f"=== DEBUGGING QUESTION ===")
-        print(f"Question: {state['question']}")
-        print()
+    #     print(f"=== DEBUGGING QUESTION ===")
+    #     print(f"Question: {state['question']}")
+    #     print()
 
-        print("=== STEP 1: ANALYSIS ===")
+    #     print("=== STEP 1: ANALYSIS ===")
         
-        print(f"Error: {state['error']}")
-        print()
+    #     print(f"Error: {state['error']}")
+    #     print()
         
-        return state 
+    #     return state 
         
 def search_needed(state: AgentState) -> str: 
     """Determine if search functionality is required for the given question"""
