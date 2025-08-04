@@ -17,6 +17,8 @@ llm = ChatGoogleGenerativeAI(
 def parse_json_response(response: str) -> dict:
     """Extract and parse JSON from LLM response"""
 
+    print(f"Raw LLM response: {response}")
+
     try:
         json_match = re.search(r'\{.*\}', response, re.DOTALL)
         if json_match:
