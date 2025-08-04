@@ -240,6 +240,8 @@ def generate_answer(state: AgentState) -> AgentState:
 
         prompt = ChatPromptTemplate.from_template(prompt_string)
 
+        llm_chain = prompt | llm 
+
         try:
             response = llm_chain.invoke({"question": question, "search_results": search_results})
             raw_llm_response = response.content
