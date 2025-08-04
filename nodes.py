@@ -1,4 +1,6 @@
 from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.runnables import RunnablePassthrough
 import os
 import re
 import json
@@ -38,7 +40,7 @@ def analyse_question(state: AgentState) -> AgentState:
 
     question = state["question"]
     
-    prompt = f"""
+    prompt_string = f"""
     You are analysing a question to determine what type of information is required, responding with JSON only
 
     Question: {question}
@@ -57,11 +59,23 @@ def analyse_question(state: AgentState) -> AgentState:
 
     print("prompt formed")
 
-    response = llm.invoke(prompt.format(question = question))
+    #prompt_string = prompt_string.format(question = question)
+
+    prompt = ChatPromptTemplate.from_template(prompt_string)
+
+    llm_chain = prompt | llm
+
+    try:
+        response = llm_chain.invoke({"question": question})
+        raw_llm_response = response.content
+    except Exception as e:
+        print(f"LLM invocation failed: {e}")
+        raw_llm_response = ""
+
 
     print(f"Raw LLM response: {repr(response.content)}")
     
-    parsed_data = parse_json_response(response.content)
+    parsed_data = parse_json_response(raw_llm_response)
 
     state["question_type"] = parsed_data.get("question_type", "unknown")
     state["needs_search"] = parsed_data.get("needs_search", False)
