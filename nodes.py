@@ -214,7 +214,7 @@ def generate_answer(state: AgentState) -> AgentState:
             Question: {question}
             Search_results: {search_results}
             
-            Think through the problem step by step, then provide ONLY your final answer in the specified format.
+            Provide ONLY your final answer in the specified format.
             
             Rules:
             - YOUR FINAL ANSWER should be a number OR as few words as possible OR a comma separated list of numbers and/or strings. 
@@ -229,7 +229,7 @@ def generate_answer(state: AgentState) -> AgentState:
     
             Question: {question}
             
-             Think through the problem step by step, then provide ONLY your final answer in the specified format.
+            Provide ONLY your final answer in the specified format.
             
             Rules:
             - YOUR FINAL ANSWER should be a number OR as few words as possible OR a comma separated list of numbers and/or strings. 
