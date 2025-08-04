@@ -71,7 +71,6 @@ def analyse_question(state: AgentState) -> AgentState:
         print()
 
         print("=== STEP 1: ANALYSIS ===")
-        state = analyse_question(state)
         print(f"Question type: {state['question_type']}")
         print(f"Needs search: {state['needs_search']}")
         print()
