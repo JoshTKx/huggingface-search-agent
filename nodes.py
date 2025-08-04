@@ -56,9 +56,16 @@ def analyse_question(state: AgentState) -> AgentState:
 
     print("prompt formed")
 
+    response = llm.invoke(prompt.format(question = question))
+
+    print(f"Raw LLM response: {response.content}")
+
     try:
         
     
+
+
+
         response = llm.invoke(prompt.format(question = question))
 
         print(f"Raw LLM response: {response.content}")
