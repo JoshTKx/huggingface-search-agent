@@ -63,6 +63,16 @@ def analyse_question(state: AgentState) -> AgentState:
         state["question_type"] = parsed_data.get("question_type", "unknown")
         state["needs_search"] = parsed_data.get("needs_search", False)
         state["current_step"] = "question_analysed"
+
+        print(f"=== DEBUGGING QUESTION ===")
+        print(f"Question: {question}")
+        print()
+
+        print("=== STEP 1: ANALYSIS ===")
+        state = analyse_question(state)
+        print(f"Question type: {state['question_type']}")
+        print(f"Needs search: {state['needs_search']}")
+        print()
     
         return state
         
@@ -109,6 +119,11 @@ def generate_search_query(state: AgentState) -> AgentState:
         cleaned_query = web_tool.clean_query(parsed_data.get("search_query", ""))
         state["search_query"] = cleaned_query
         state["current_step"] = "query_generated"
+
+        print("=== STEP 2: SEARCH QUERY ===")
+        print(f"Search query: {state['search_query']}")
+        print()
+        
         return state
         
     except Exception as e:
@@ -127,6 +142,12 @@ def web_search(state: AgentState) -> AgentState:
         state["search_results"] = search_results
         state["search_success"] = search_success
         state["current_step"] = "search_completed"
+
+
+        print("=== STEP 3: WEB SEARCH ===")
+        print(f"Search success: {state['search_success']}")
+        print(f"Search results (first 500 chars): {state['search_results'][:500]}...")
+        print()
     
         return state
         
@@ -179,6 +200,11 @@ def generate_answer(state: AgentState) -> AgentState:
         state["final_answer"] = response.content.strip()
         state["completed"] = True
         state["current_step"] = "completed"
+
+
+        print("=== STEP 4: GENERATE ANSWER ===")
+        print(f"Final answer: {state['final_answer']}")
+        print()
     
         return state
         
