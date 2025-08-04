@@ -51,7 +51,7 @@ def analyse_question(state: AgentState) -> AgentState:
     
         Response JSON Format:
         {{
-            "question_type": "factual|current_events|calculation|comparison"
+            "question_type": "factual|current_events|calculation|comparison",
             "needs_search": True|False
         }}
         """
@@ -85,6 +85,7 @@ def analyse_question(state: AgentState) -> AgentState:
         print()
 
         print("=== STEP 1: ANALYSIS ===")
+        
         print(f"Error: {state['error']}")
         print()
         
