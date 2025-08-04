@@ -16,7 +16,7 @@ class WebSearchTool:
             cleaned_query = self.clean_query(query)
     
             results = list(self.ddgs.text(
-                keywords = cleaned_query,
+                query = cleaned_query,
                 max_results = self.max_results,
             ))
            
