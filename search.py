@@ -22,7 +22,7 @@ class WebSearchTool:
             cleaned_query = self.clean_query(query)
 
             if prefer_wiki:
-                return wiki_search(cleaned_query)
+                return self.wiki_search(cleaned_query)
 
             else:
                 results = list(self.ddgs.text(
