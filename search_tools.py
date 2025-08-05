@@ -73,5 +73,5 @@ def wiki_search(self, query: str) -> str:
         ]
     )
 
-        return formatted_search_docs
+    return formatted_search_docs
         
