@@ -1,33 +1,59 @@
 from ddgs import DDGS
+from langchain_community.document_loaders import WikipediaLoader
 from typing import List,Dict 
 import re
 import time 
 
+
+
 class WebSearchTool:
-    def __init__(self, max_results: int = 1):
+    def __init__(self, max_results: int = 3):
         self.name = "web_search"
         self.description = "Search the web for current information and facts"
         self.ddgs = DDGS()
         self.max_results = max_results
 
-    def search(self, query:str) -> str:
+    
+    
+
+    def search(self, query:str, prefer_wiki: bool) -> str:
         """Main search method"""
         try:
             cleaned_query = self.clean_query(query)
-    
-            results = list(self.ddgs.text(
-                query = cleaned_query,
-                max_results = self.max_results,
-            ))
-           
-            
 
-            formatted_results = self.format_results(results, cleaned_query)
-            return formatted_results
+            if prefer_wiki:
+                return wiki_search(cleaned_query)
+
+            else:
+                results = list(self.ddgs.text(
+                    query = cleaned_query,
+                    max_results = self.max_results,
+                ))
+                formatted_results = self.format_results(results, cleaned_query)
+                return formatted_results
             
         except Exception as e:
             return f"Search error: {str(e)}"
+
+
+    def wiki_search(self, query: str) -> str:
+        """Search wikipedia for the query"""
+        try:
+            search_docs = WikipediaLoader(query = query, load_max_docs = self.max_results).load()
+            formatted_search_docs = "\n\n---\n\n".join(
+                [
+                    f'<Document source:{doc.metadata["source"]} page:{doc.metadata.get("page","")}/>'
+                    for doc in search_docs
+                ]
+            )
+
+            return formatted_search_docs
             
+        except Exception as e:
+            return f"Wikipedia search error: {str(e)}"
+            
+    
+    
     def clean_query(self, query: str) -> str:
         """Clean and optimise the search query"""
         query = re.sub(r'\s+', ' ', query.strip())
