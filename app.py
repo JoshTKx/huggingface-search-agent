@@ -3,7 +3,7 @@ import gradio as gr
 import requests
 import inspect
 import pandas as pd
-from agent import run_agent
+from agent import build_graph
 
 # (Keep Constants as is)
 # --- Constants ---
