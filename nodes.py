@@ -49,7 +49,7 @@ def analyse_question(state: AgentState) -> AgentState:
         Classify this question:
         - Type: factual/current_events/calculation/comparison
         - Needs Search: true/false (say false only for very basic facts like "capital of france")
-        - Prefer wiki: True/False (True if wikipedia search is preferred)
+        - Prefer wiki: True/False (say False only if question is not factual)
         
         Response JSON Format:
         {{
@@ -77,7 +77,7 @@ def analyse_question(state: AgentState) -> AgentState:
     
         state["question_type"] = parsed_data.get("question_type", "unknown")
         state["needs_search"] = parsed_data.get("needs_search", False)
-        state["prefer_wiki"] = parsed_data.get("prefer_wiki, False")
+        state["prefer_wiki"] = parsed_data.get("prefer_wiki", True)
         state["current_step"] = "question_analysed"
     
         print(f"=== DEBUGGING QUESTION ===")
