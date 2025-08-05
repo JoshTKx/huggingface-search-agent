@@ -49,7 +49,7 @@ def ddgs_search(self, query:str) -> str:
 
     formatted_results = "\n\n---\n\n".join(
         [
-            f'<Document source="{doc.get("href","")" title="{doc.get("title","")}"/>\n{doc.get("body","")}\n</Document>'
+            f'<Document source="{doc.get("href","")}" title="{doc.get("title","")}"/>\n{doc.get("body","")}\n</Document>'
             for doc in search_docs
         ]
     )
