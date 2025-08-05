@@ -1,5 +1,6 @@
 from ddgs import DDGS
 from langchain_community.document_loaders import WikipediaLoader
+from langchain_core.tools import tool
 from typing import List,Dict 
 import re
 import time 
