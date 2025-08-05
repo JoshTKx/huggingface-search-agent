@@ -39,7 +39,10 @@ class WebSearchTool:
     def wiki_search(self, query: str) -> str:
         """Search wikipedia for the query"""
         try:
-            search_docs = WikipediaLoader(query = query, load_max_docs = 2).load()
+            search_docs = WikipediaLoader(query = query,
+                                          load_max_docs = 2,
+                                         doc_content_chars_max=15000
+                                         ).load()
             formatted_search_docs = "\n\n---\n\n".join(
                 [
                     f'<Document source:{doc.metadata["source"]} page:{doc.metadata.get("page","")}/>\n{doc.page_content}\n</Document>'
