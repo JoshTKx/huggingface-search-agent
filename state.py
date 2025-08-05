@@ -12,7 +12,7 @@ class AgentState(TypedDict):
     search_query: str = ""
     search_result: str = ""
     search_success: bool = False
-    prefer_wiki: bool = False
+    prefer_wiki: bool = True
 
     #Final Output
     final_answer: str = ""
