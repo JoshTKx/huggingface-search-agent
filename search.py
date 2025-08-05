@@ -55,8 +55,8 @@ class WebSearchTool:
             if len(snippet.strip()) < 10:
                 continue 
 
-            if len(snippet) > 200:
-                snippet = snippet[:200] + "..."
+            # if len(snippet) > 200:
+            #     snippet = snippet[:200] + "..."
             
             formatted.append(f"{title}: {snippet}")
         
