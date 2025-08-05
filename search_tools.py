@@ -53,6 +53,9 @@ def ddgs_search(self, query:str) -> str:
             for doc in search_docs
         ]
     )
+
+    print(formatted_results)
+    
     return formatted_results
 
 @tool
@@ -73,5 +76,7 @@ def wiki_search(self, query: str) -> str:
         ]
     )
 
+    print(formatted_search_docs)
+    
     return formatted_search_docs
         
