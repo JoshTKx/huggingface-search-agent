@@ -49,11 +49,13 @@ def analyse_question(state: AgentState) -> AgentState:
         Classify this question:
         - Type: factual/current_events/calculation/comparison
         - Needs Search: true/false (say false only for very basic facts like "capital of france")
-    
+        - Prefer wiki: True/False (True if wikipedia search is preferred)
+        
         Response JSON Format:
         {{
             "question_type": "factual|current_events|calculation|comparison",
             "needs_search": True|False
+            "prefer_wiki: True|False
         }}
         
         Return only JSON, no other text"""
@@ -75,6 +77,7 @@ def analyse_question(state: AgentState) -> AgentState:
     
         state["question_type"] = parsed_data.get("question_type", "unknown")
         state["needs_search"] = parsed_data.get("needs_search", False)
+        state["prefer_wiki"] = parsed_data.get("prefer_wiki, False")
         state["current_step"] = "question_analysed"
     
         print(f"=== DEBUGGING QUESTION ===")
@@ -84,6 +87,7 @@ def analyse_question(state: AgentState) -> AgentState:
         print("=== STEP 1: ANALYSIS ===")
         print(f"Question type: {state['question_type']}")
         print(f"Needs search: {state['needs_search']}")
+        print(f"Prefer wiki: {state['prefer_wiki']}")
         print()
 
         return state
@@ -174,7 +178,8 @@ def web_search(state: AgentState) -> AgentState:
     """Perform a web search using the search query previously generated"""
     try:
         search_query = state.get("search_query", "")
-        search_results = web_tool.search(search_query)
+        prefer_wiki = state.get("prefer_wiki", False)
+        search_results = web_tool.search(search_query, prefer_wiki)
         search_success = "Search error" not in search_results and len(search_results.strip()) > 10
     
         state["search_results"] = search_results
