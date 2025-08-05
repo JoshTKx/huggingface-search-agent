@@ -184,7 +184,7 @@ def web_search(state: AgentState) -> AgentState:
 
         print("=== STEP 3: WEB SEARCH ===")
         print(f"Search success: {state['search_success']}")
-        print(f"Search results (first 500 chars): {state['search_results'][:500]}...")
+        print(f"Search results (first 1000 chars): {state['search_results'][:1000]}...")
         print()
     
         return state
@@ -213,6 +213,14 @@ def generate_answer(state: AgentState) -> AgentState:
     
             Question: {question}
             Search_results: {search_results}
+
+            IMPORTANT: Read through ALL the search results carefully. Look out for specific information.
+            
+            Think through the problem step by step:
+            1. Identify what specific information is being asked for
+            2. Look through the search results for relevant data
+            3. Count or extract the requested information carefully
+            4. Double-check your answer against the search results
             
             Provide ONLY your final answer in the specified format.
             
@@ -242,9 +250,16 @@ def generate_answer(state: AgentState) -> AgentState:
 
         llm_chain = prompt | llm 
 
+
+        
+            
         try:
-            response = llm_chain.invoke({"question": question, "search_results": search_results})
-            raw_llm_response = response.content
+            if search_success and search_results:
+                response = llm_chain.invoke({"question": question, "search_results": search_results})
+            else:
+                response = llm_chain.invoke({"question": question})
+                
+            raw_llm_response = response.content    
             print(f"Raw LLM response: {repr(response.content)}")
         except Exception as e:
             print(f"LLM invocation failed: {e}")
