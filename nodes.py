@@ -13,7 +13,7 @@ web_tool = WebSearchTool()
 llm = ChatGoogleGenerativeAI(
     model = "gemini-2.5-flash-lite",
     google_api_key = os.getenv("GOOGLE_API_KEY"),
-    temperature = 0.1
+    temperature = 0.01
 )
 
 def parse_json_response(response: str) -> dict:
@@ -229,6 +229,10 @@ def generate_answer(state: AgentState) -> AgentState:
             - If you are asked for a number, don't use comma to write your number neither use units such as $ or percent sign unless specified otherwise. 
             - If you are asked for a string, don't use articles, neither abbreviations (e.g. for cities),and write the digits in plain text unless specified otherwise. 
             - If you are asked for a comma separated list, apply the above rules depending of whether the element to be put in the list is a number or a string.        
+            - Do NOT include the question in your response
+            - Do NOT format as a conversation
+            - Do NOT add prefixes like "Answer:" or "The answer is:"
+            
             """
         else:
             prompt_string = """
@@ -244,6 +248,10 @@ def generate_answer(state: AgentState) -> AgentState:
             - If you are asked for a number, don't use comma to write your number neither use units such as $ or percent sign unless specified otherwise. 
             - If you are asked for a string, don't use articles, neither abbreviations (e.g. for cities),and write the digits in plain text unless specified otherwise. 
             - If you are asked for a comma separated list, apply the above rules depending of whether the element to be put in the list is a number or a string.        
+            - Do NOT include the question in your response
+            - Do NOT format as a conversation
+            - Do NOT add prefixes like "Answer:" or "The answer is:"
+            
             """
 
         prompt = ChatPromptTemplate.from_template(prompt_string)
