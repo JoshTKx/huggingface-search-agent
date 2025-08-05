@@ -19,8 +19,10 @@ class BasicAgent:
         print(f"Agent received question (first 50 chars): {question[:50]}...")
 
         try:
-            answer = run_agent(question)
-            return answer
+            graph = build_graph()
+            messages = [HumanMessage(content=question)]
+            result = graph.invoke({"messages": messages})
+            return result
             
         except Exception as e:
             print(f"Agent error: {e}")
