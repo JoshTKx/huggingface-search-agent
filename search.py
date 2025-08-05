@@ -3,6 +3,7 @@ from langchain_community.document_loaders import WikipediaLoader
 from typing import List,Dict 
 import re
 import time 
+import requests
 
 
 
@@ -45,7 +46,7 @@ class WebSearchTool:
                                          ).load()
             formatted_search_docs = "\n\n---\n\n".join(
                 [
-                    f'<Document source:{doc.metadata["source"]} page:{doc.metadata.get("page","")}/>\n{doc.page_content}\n</Document>'
+                    f'<Document source:{doc.metadata["source"]} page:{doc.metadata.get("page","")}/>\n{self.read_page_content(doc.metadata["source"])}\n</Document>'
                     for doc in search_docs
                 ]
             )
@@ -55,7 +56,27 @@ class WebSearchTool:
         except Exception as e:
             return f"Wikipedia search error: {str(e)}"
             
-    
+    def read_page_content(self, url: str) -> str:
+        try:
+            # Use requests to get the content with a timeout
+            response = requests.get(url, timeout=15)
+            
+            # Raise an HTTPError if the response was an error
+            response.raise_for_status()
+
+            # Format the content in a structured way for the LLM
+            formatted_content = (
+                f'<Content-Source url="{url}">\n'
+                f'{response.text[:15000]}' # Limit the content to prevent context window overflow
+                f'\n</Content-Source>'
+            )
+            return formatted_content
+        except requests.exceptions.HTTPError as e:
+            return f"Error reading page content: An HTTP error occurred: {e}"
+        except requests.exceptions.RequestException as e:
+            return f"Error reading page content: A request error occurred: {e}"
+        except Exception as e:
+            return f"Error reading page content: An unexpected error occurred: {e}"
     
     def clean_query(self, query: str) -> str:
         """Clean and optimise the search query"""
