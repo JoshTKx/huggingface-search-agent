@@ -4,7 +4,7 @@ import re
 import time 
 
 class WebSearchTool:
-    def __init__(self, max_results: int = 5):
+    def __init__(self, max_results: int = 1):
         self.name = "web_search"
         self.description = "Search the web for current information and facts"
         self.ddgs = DDGS()
