@@ -189,7 +189,7 @@ def web_search(state: AgentState) -> AgentState:
 
         print("=== STEP 3: WEB SEARCH ===")
         print(f"Search success: {state['search_success']}")
-        print(f"Search results (first 1000 chars): {state['search_results'][:1000]}...")
+        print(f"Search results (first 1000 chars): {state['search_results']...")
         print()
     
         return state
