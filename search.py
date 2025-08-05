@@ -42,7 +42,8 @@ class WebSearchTool:
             search_docs = WikipediaLoader(query = query, load_max_docs = self.max_results).load()
             formatted_search_docs = "\n\n---\n\n".join(
                 [
-                    f'<Document source:{doc.metadata["source"]} page:{doc.metadata.get("page","")}/>'
+                    f'<Document source:{doc.metadata["source"]} page:{doc.metadata.get("page","")}/>
+                    \n{doc.page_content}\n</Document>'
                     for doc in search_docs
                 ]
             )
