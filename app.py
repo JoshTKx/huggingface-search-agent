@@ -99,7 +99,7 @@ def run_and_submit_all( profile: gr.OAuthProfile | None):
     answers_payload = []
     print(f"Running agent on {len(questions_data)} questions...")
 
-    questions_data = questions_data[:1]
+    #questions_data = questions_data[:1]
     
     for item in questions_data:
         task_id = item.get("task_id")
