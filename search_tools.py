@@ -15,12 +15,19 @@ def read_tables_from_url(url: str) -> str:
     Args:
         url: The URL of the webpage to parse.
     """
-    
-    response = requests.get(url, timeout=15)
-    response.raise_for_status()
+    try:
+        response = requests.get(url, timeout=15)
+        response.raise_for_status()
+
+    except requests.exceptions.RequestException as e:
+        # Return a clean error message to the LLM
+        return f"Error accessing URL: {url}. Reason: {e}"
     
     # Use pandas to read all tables on the page
-    tables = pd.read_html(response.text)
+    try:
+        tables = pd.read_html(response.text)
+    except Exception as e:
+        return f"Error reading tables from URL: {url}. Reason: {e}"
     
     if not tables:
         return f"No tables found on the page at {url}."
@@ -71,7 +78,7 @@ def wiki_search(query: str) -> str:
                                  ).load()
     formatted_search_docs = "\n\n---\n\n".join(
         [
-            f'<Document source:{doc.metadata["source"]} page:{doc.metadata.get("page","")}/>\n{self.read_page_content(doc.metadata["source"])}\n</Document>'
+            f'<Document source:{doc.metadata["source"]} page:{doc.metadata.get("page","")}/>\n{doc.page_content}\n</Document>'
             for doc in search_docs
         ]
     )
