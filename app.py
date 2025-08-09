@@ -23,7 +23,17 @@ class BasicAgent:
             graph = build_graph()
             messages = [HumanMessage(content=question)]
             result = graph.invoke({"messages": messages})
+
+            # --- TEMPORARY DEBUGGING ---
+            print("--- Full Result ---")
+            print(result)
+            print("--- Result Type ---")
+            print(type(result))
+            # --- END DEBUGGING ---
+            
             return result
+
+            
             
         except Exception as e:
             print(f"Agent error: {e}")
@@ -84,6 +94,9 @@ def run_and_submit_all( profile: gr.OAuthProfile | None):
     results_log = []
     answers_payload = []
     print(f"Running agent on {len(questions_data)} questions...")
+
+    questions_data = questions_data[:1]
+    
     for item in questions_data:
         task_id = item.get("task_id")
         question_text = item.get("question")
