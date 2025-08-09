@@ -34,7 +34,7 @@ def read_tables_from_url(url: str) -> str:
     
     
 @tool
-def ddgs_search(self, query:str) -> str:
+def ddgs_search(query:str) -> str:
     """Search DDGS for a query and return a maximum of 3 results
     
     Args:
@@ -59,7 +59,7 @@ def ddgs_search(self, query:str) -> str:
     return formatted_results
 
 @tool
-def wiki_search(self, query: str) -> str:
+def wiki_search(query: str) -> str:
     """Search Wikipedia for a query and return a maximum of 2 results
     
     Args:
