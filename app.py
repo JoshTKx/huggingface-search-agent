@@ -26,6 +26,7 @@ class BasicAgent:
             messages_list = result["messages"]
             final_message_object = messages_list[-1]
             final_answer_text = final_message_object.content
+            final_answer = final_answer_text.split("FINAL ANSWER:")[-1].strip()
 
             # --- TEMPORARY DEBUGGING ---
             print("--- Full Result ---")
@@ -34,7 +35,7 @@ class BasicAgent:
             print(type(result))
             # --- END DEBUGGING ---
             
-            return final_answer_text
+            return final_answer
 
             
             
