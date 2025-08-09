@@ -23,6 +23,9 @@ class BasicAgent:
             graph = build_graph()
             messages = [HumanMessage(content=question)]
             result = graph.invoke({"messages": messages})
+            messages_list = result["messages"]
+            final_message_object = messages_list[-1]
+            final_answer_text = final_message_object.content
 
             # --- TEMPORARY DEBUGGING ---
             print("--- Full Result ---")
@@ -31,7 +34,7 @@ class BasicAgent:
             print(type(result))
             # --- END DEBUGGING ---
             
-            return result
+            return final_answer_text
 
             
             
