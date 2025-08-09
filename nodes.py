@@ -13,7 +13,7 @@ web_tool = WebSearchTool()
 llm = ChatGoogleGenerativeAI(
     model = "gemini-2.5-flash-lite",
     google_api_key = os.getenv("GOOGLE_API_KEY"),
-    temperature = 0.01
+    temperature = 0
 )
 
 def parse_json_response(response: str) -> dict:
