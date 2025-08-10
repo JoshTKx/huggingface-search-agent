@@ -9,13 +9,13 @@ from langgraph.prebuilt import ToolNode, tools_condition
 from search_tools import read_tables_from_url,ddgs_search, wiki_search
 
 #Code
-from code_tools import execute_code
+#from code_tools import execute_code
 
 tools = [
     read_tables_from_url,
     ddgs_search, 
     wiki_search,
-    execute_code,
+    #execute_code,
     ]
 
 
