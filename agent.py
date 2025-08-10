@@ -26,7 +26,8 @@ def build_graph():
     llm = ChatGoogleGenerativeAI(
         model = "gemini-2.5-flash-lite",
         google_api_key = os.getenv("GOOGLE_API_KEY"),
-        temperature = 0.01
+        temperature = 0.01,
+        max_iterations=50
     )
 
     llm_with_tools = llm.bind_tools(tools)
