@@ -1,6 +1,6 @@
-from codeinterpreterapi import CodeInterpreter
+from codeinterpreterapi import CodeInterpreterSession
 
-interpreter = CodeInterpreter()
+interpreter = CodeInterpreterSession()
 
 @tool
 
