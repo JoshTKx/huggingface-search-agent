@@ -13,4 +13,4 @@ pandas
 lxml
 html5lib
 
-code_interpreter
+codeinterpreterapi
