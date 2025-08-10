@@ -1,4 +1,4 @@
-from code_interpreter import CodeInterpreter
+from codeinterpreterapi import CodeInterpreter
 
 interpreter = CodeInterpreter()
 
